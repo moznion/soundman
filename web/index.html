@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Try soundman's equalizer, compressor and limiter in your browser." />
+    <title>soundman demo</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>soundman</h1>
+      <p>
+        <a href="https://github.com/moznion/soundman">soundman</a> applies effects to your computer's audio output.
+        This page runs the same Go code as WebAssembly on a sample, your own file or your microphone. Audio never leaves
+        your browser.
+      </p>
+    </header>
+
+    <main>
+      <section aria-labelledby="source-title">
+        <h2 id="source-title">Source</h2>
+        <div class="row">
+          <fieldset id="source">
+            <legend class="visually-hidden">Audio source</legend>
+            <label><input type="radio" name="source" value="sample" checked /> Sample</label>
+            <label><input type="radio" name="source" value="file" /> File</label>
+            <label><input type="radio" name="source" value="mic" /> Microphone</label>
+          </fieldset>
+          <button id="play" class="primary" type="button" disabled>Play</button>
+          <button id="effects" type="button" aria-pressed="true">Effects: on</button>
+        </div>
+        <div id="file-panel" hidden>
+          <input id="file" type="file" accept="audio/*" aria-label="Audio file" />
+          <audio id="player" controls loop hidden></audio>
+        </div>
+        <p id="mic-note" class="note" hidden>Use headphones: through speakers, the microphone picks up its own output and howls.</p>
+        <p id="status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="monitor-title">
+        <h2 id="monitor-title">Spectrum</h2>
+        <canvas id="spectrum" role="img" aria-label="Spectrum of the input and output, 20 Hz to 20 kHz, in dB"></canvas>
+        <div class="meters">
+          <span class="key input">Input</span>
+          <div class="meter input"><div id="input-bar"></div></div>
+          <span id="input-peak" class="peak">–</span>
+          <span class="key output">Output</span>
+          <div class="meter output"><div id="output-bar"></div></div>
+          <span id="output-peak" class="peak">–</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="config-title">
+        <div class="row">
+          <h2 id="config-title">Config</h2>
+          <label class="preset"
+            >Preset
+            <select id="preset">
+              <option value="example">Example</option>
+              <option value="bass">Bass boost</option>
+              <option value="telephone">Telephone</option>
+              <option value="night">Night mode</option>
+              <option value="empty">Empty</option>
+            </select>
+          </label>
+        </div>
+        <textarea id="config" aria-label="Config (YAML)" aria-describedby="config-status" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <p id="config-status" role="status">Loading…</p>
+        <p class="note">
+          Edits apply while audio plays. Only <code>chain</code> has an effect here; device settings are checked but ignored.
+          See the <a href="https://github.com/moznion/soundman#config-file">list of effects and parameters</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="note"><a href="licenses.txt">Licenses</a></footer>
+  </body>
+</html>

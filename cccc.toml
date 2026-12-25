@@ -1,0 +1,5 @@
+# Complexity gate (https://github.com/moznion/cccc). Fails if any function exceeds either limit
+max-cognitive = 20
+max-cyclomatic = 15
+format = "simple"
+violations = true

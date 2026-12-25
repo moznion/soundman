@@ -1,0 +1,54 @@
+---
+version: "2"
+
+run:
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - staticcheck
+    - govet
+    - errcheck
+    - ineffassign
+    - unused
+    - misspell
+    - unconvert
+    - gosec
+    - errorlint
+    - nolintlint
+  settings:
+    staticcheck:
+      checks:
+        - "all"
+        - "-ST1000"
+        - "-ST1003"
+        - "-ST1016"
+        - "-ST1020"
+        - "-ST1021"
+        - "-ST1022"
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    generated: strict
+    rules:
+      # Exclude tests from gosec: temp file operations (G304/G306) and the like cause many false positives.
+      - path: _test\.go
+        linters:
+          - gosec
+      # WAV samples are two's complement bit patterns, so signed/unsigned conversions are intentional.
+      # Header values are range-checked in Encode.
+      - path: internal/wav/wav\.go
+        linters:
+          - gosec
+        text: "G115:"
+
+formatters:
+  enable:
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/moznion/soundman
+  exclusions:
+    generated: strict

@@ -1,0 +1,45 @@
+name: Fuzz
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: Duration per fuzz target (at most about 5h)
+        default: 5m
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    # One job per target: a failure in one does not skip the others, and the job
+    # timeout bounds a single target rather than all of them run back to back.
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - FuzzProcessor
+          - FuzzBlockSizeIndependence
+          - FuzzParse
+          - FuzzAgainstModel
+          - FuzzResampled
+          - FuzzDecode
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: scripts/fuzz.sh "${FUZZTIME}" "${{ matrix.target }}"
+        env:
+          FUZZTIME: ${{ inputs.fuzztime || '5m' }}
+      # Failing inputs are written under testdata/fuzz; commit them as regression tests.
+      - if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-failures-${{ matrix.target }}
+          path: "**/testdata/fuzz/**"
+          if-no-files-found: ignore

@@ -1,0 +1,4 @@
+latency_ms: 30
+chain:
+  - type: gain
+    db: -6

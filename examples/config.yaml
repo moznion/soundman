@@ -1,0 +1,39 @@
+sample_rate: auto        # match the output device's rate; a number (e.g. 48000) fixes it
+channels: 2
+latency_ms: 30
+buffer_frames: 1024      # frames per transfer; increase if audio drops out (adds latency). On Linux, 1024 means derived from latency_ms
+output_device: default   # Linux: sink name or description from `pactl list sinks` / macOS: device name or UID
+virtual_sink: soundman
+drift_compensation: true # absorb the clock difference between recording and playback by fine-tuning the playback speed
+backend: auto            # Linux only: auto | pipewire (native, needs a -tags pipewire build) | pulse
+
+# Applied from top to bottom
+chain:
+  - type: highpass
+    freq: 30
+
+  - type: eq
+    bands:
+      - { type: lowshelf,  freq: 100,  gain_db: 3.0, q: 0.7 }
+      - { type: peaking,   freq: 3000, gain_db: -2.0, q: 1.2 }
+
+  - type: compressor
+    threshold_db: -18
+    ratio: 4
+    attack_ms: 10
+    release_ms: 120
+    knee_db: 6
+    makeup_db: 3
+    mix: 0.8            # common option: dry/wet (0 to 1)
+
+  - type: eq
+    bands:
+      - { type: highshelf, freq: 10000, gain_db: 1.5 }
+
+  - type: gain
+    db: 2
+    bypass: true        # common option: disable this stage
+
+  - type: limiter
+    ceiling_db: -1
+    release_ms: 50
