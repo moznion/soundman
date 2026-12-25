@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end tests against real sound servers running in Docker.
 #
-#   e2e/run.sh [pulseaudio|pipewire|pipewire-native|all]
+#   e2e/run.sh [pulseaudio|pipewire|pipewire-native|all] [functional|soak|all]
 #
 # pipewire runs the default (pure Go) build, which reaches PipeWire through
 # pipewire-pulse; pipewire-native runs a build with -tags pipewire (built in Docker).
@@ -11,6 +11,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 servers=("${1:-all}")
+phase=${2:-all}
+case $phase in
+functional | soak | all) ;;
+*)
+	echo "unknown phase: $phase" >&2
+	exit 2
+	;;
+esac
 if [[ ${servers[0]} == all ]]; then
 	servers=(pulseaudio pipewire pipewire-native)
 fi
@@ -28,10 +36,10 @@ fi
 cp e2e/inside.sh e2e/gain.yaml examples/config.yaml "$work/"
 
 for server in "${servers[@]}"; do
-	echo "===== $server"
+	echo "===== $server ($phase)"
 	docker run --rm --name "soundman-e2e-$server-$$" \
 		-v "$work:/work" \
 		-e XDG_RUNTIME_DIR=/run/user/0 \
 		-e SOAK_SECONDS="${SOAK_SECONDS:-60}" -e STATS_INTERVAL="${STATS_INTERVAL:-10s}" \
-		debian:trixie bash /work/inside.sh "$server"
+		debian:trixie bash /work/inside.sh "$server" "$phase"
 done
