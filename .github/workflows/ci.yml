@@ -96,14 +96,20 @@ jobs:
           go-version-file: go.mod
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
 
+  # One job per sound server and phase: run back to back, they take over 15 minutes.
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [pulseaudio, pipewire, pipewire-native]
+        phase: [functional, soak]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: e2e/run.sh all
+      - run: e2e/run.sh "${{ matrix.server }}" "${{ matrix.phase }}"
         env:
           SOAK_SECONDS: "120"
