@@ -1,6 +1,6 @@
 module github.com/moznion/soundman
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/jfreymuth/pulse v0.1.3
