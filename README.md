@@ -2,7 +2,9 @@
 
 A Go library and CLI that applies a chain of effects (equalizer, compressor, etc.) to the system audio output.
 
-It supports PulseAudio and PipeWire on Linux, and Core Audio on macOS 14.2 or later. It connects to PipeWire through pipewire-pulse (default build) or the native API (built with `-tags pipewire`).
+**[Try the demo in your browser](https://moznion.github.io/soundman/)**: apply the effects to a built-in sample, an audio file or the microphone, with nothing to install. See [Browser demo](#browser-demo) for supported browsers and differences from the CLI.
+
+soundman supports PulseAudio and PipeWire on Linux, and Core Audio on macOS 14.2 or later. It connects to PipeWire through pipewire-pulse (default build) or the native API (built with `-tags pipewire`).
 
 ## How it works
 
